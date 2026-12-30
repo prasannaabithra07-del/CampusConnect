@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusConnect – Beyond College Notice Boards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{--bg:#0B1020;--bg2:#151C32;--violet:#8B5CF6;--mint:#5EEAD4;--yellow:#FBBF24;--text:#F8FAFC;--muted:#94A3B8;--line:rgba(148,163,184,.16);--soft:rgba(139,92,246,.14);--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.6 Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque',Manrope,sans-serif;line-height:1.15;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:0;transition:border .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:88px}
+input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--soft)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:700;border:1px solid var(--line);transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);border-color:var(--violet)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.primary:hover{background:#7c4ae8}
+.btn.mint{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.4);color:var(--mint)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card.hover{transition:transform .25s,border-color .25s}
+.card.hover:hover{transform:translateY(-4px);border-color:rgba(139,92,246,.55)}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:#C4B5FD}
+.tag.mint{background:rgba(94,234,212,.12);color:var(--mint)}
+.tag.yellow{background:rgba(251,191,36,.13);color:var(--yellow)}
+.avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#0B1020;flex:none;font-size:14px}
+.avatar.lg{width:72px;height:72px;font-size:24px;border-radius:22px}
+.avatar.sm{width:32px;height:32px;font-size:12px;border-radius:10px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px 'Bricolage Grotesque',sans-serif}
+.logo i{width:36px;height:36px;border-radius:11px;background:var(--violet);display:grid;place-items:center;font-size:16px;transform:rotate(-6deg)}
+.logo span b{color:var(--mint)}
+.fade{animation:fade .4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+
+/* top bar */
+header{position:sticky;top:0;z-index:30;background:rgba(11,16,32,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:18px;padding:12px clamp(14px,3vw,32px);max-width:1360px;margin:auto}
+.nav{display:flex;gap:4px;margin:0 auto}
+.nav a{padding:7px 13px;border-radius:10px;font-weight:600;color:var(--muted)}
+.nav a:hover,.nav a.on{color:var(--text);background:var(--soft)}
+.search{position:relative;flex:1;max-width:460px;margin:0 auto}
+.search input{padding-left:40px}
+.search>i{position:absolute;left:15px;top:15px;color:var(--muted)}
+.drop{position:absolute;top:calc(100% + 10px);right:0;left:0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.5);max-height:65vh;overflow:auto;padding:8px;z-index:40;display:none}
+.drop.open{display:block}
+.drop a,.drop .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:11px}
+.drop a:hover{background:var(--soft)}
+.notif{position:relative}
+.notif .drop{left:auto;width:min(340px,90vw)}
+.icon-btn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;position:relative;flex:none}
+.icon-btn:hover{border-color:var(--violet)}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--yellow);color:var(--bg);font-size:11px;font-weight:800;border-radius:99px;min-width:19px;padding:0 5px}
+.menu-btn{display:none}
+
+/* landing */
+.section{max-width:1200px;margin:auto;padding:70px clamp(16px,4vw,32px)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:60px}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:800}
+.hero h1 span{display:block}
+.hero h1 span:nth-child(2){color:#B8A2FA}
+.hero h1 span:nth-child(3){color:var(--mint)}
+.hero p{font-size:18px;color:var(--muted);margin:20px 0 28px;max-width:460px}
+.stats{display:flex;gap:34px;margin-top:40px;flex-wrap:wrap}
+.stats b{display:block;font:800 30px 'Bricolage Grotesque'}
+.board{position:relative;height:440px;border-radius:28px;border:1px solid var(--line);background:radial-gradient(circle at 70% 20%,rgba(139,92,246,.25),transparent 60%),radial-gradient(rgba(148,163,184,.18) 1px,transparent 1px) 0 0/22px 22px,var(--bg2)}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.board .line{stroke:var(--mint);stroke-width:1.5;fill:none;stroke-dasharray:5 7;opacity:.6;animation:dash 20s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-400}}
+.float{position:absolute;background:rgba(21,28,50,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:12px 14px;width:220px;box-shadow:0 16px 40px rgba(0,0,0,.4);animation:bob 6s ease-in-out infinite;font-size:13px}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.paper{position:absolute;left:34%;top:40%;width:170px;background:var(--yellow);color:#3b2a05;border-radius:4px;padding:18px 14px;transform:rotate(-7deg);box-shadow:0 18px 36px rgba(0,0,0,.45);font-weight:700;font-size:13px}
+.paper::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--violet)}
+.paper s{opacity:.6;display:block}
+.title{margin-bottom:28px;max-width:560px}
+.title h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+footer{border-top:1px solid var(--line);text-align:center;padding:28px 16px;color:var(--muted);font-size:13px}
+
+/* app */
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1360px;margin:auto;padding:24px clamp(14px,3vw,32px) 90px}
+aside.side{position:sticky;top:90px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.side a,.side button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;color:var(--muted);text-align:left;width:100%}
+.side a i,.side button i{width:20px;text-align:center}
+.side a:hover,.side button:hover{background:var(--bg2);color:var(--text)}
+.side a.on{background:var(--soft);color:var(--text);box-shadow:inset 3px 0 0 var(--violet)}
+.side hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.head h2{font-size:30px}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
+.welcome{background:linear-gradient(120deg,rgba(139,92,246,.32),rgba(139,92,246,.05)),var(--bg2)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.quick button{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 8px;font-weight:700;font-size:13px;transition:.2s}
+.quick button i{display:block;font-size:20px;margin-bottom:8px;color:var(--mint)}
+.quick button:hover{transform:translateY(-3px);border-color:var(--mint)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.nums .card{padding:16px}.nums b{display:block;font:800 28px 'Bricolage Grotesque'}
+.list-item{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.list-item:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}
+.post-text{margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.act{color:var(--muted);font-weight:700;padding:6px 10px;border-radius:9px}
+.act:hover{background:var(--soft);color:var(--text)}
+.act.liked{color:#F472B6}
+.comment{display:flex;gap:10px;margin-top:12px}
+.comment div.b{background:var(--bg);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px;color:var(--muted)}
+.chip.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.poster{height:140px;border-radius:13px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:#0B1020;font:800 22px 'Bricolage Grotesque';line-height:1.05}
+.poster i{position:absolute;right:-8px;top:-8px;font-size:100px;opacity:.22;transform:rotate(-12deg)}
+.date{position:absolute;left:12px;top:12px;background:var(--bg);color:var(--text);border-radius:10px;padding:4px 10px;text-align:center;font-size:12px;line-height:1.2}
+.date b{display:block;font-size:19px}
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;font-size:12px;font-weight:700;color:var(--muted)}
+.track div{border-top:4px solid var(--line);padding-top:6px}
+.track div.done{border-color:var(--mint);color:var(--text)}
+.empty{text-align:center;padding:40px 20px;border:1px dashed var(--line);border-radius:var(--r);grid-column:1/-1}
+.empty svg{width:130px;margin-bottom:12px}
+.note{border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.07);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+.note i{color:var(--yellow);margin-right:7px}
+
+/* auth, modal, toast, mobile */
+.auth{max-width:520px;margin:40px auto;padding:0 16px}
+.two-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:5px;padding:6px 10px;color:var(--muted)}
+.err{color:#FCA5A5;font-size:13px;font-weight:600;min-height:18px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(3,6,15,.75);display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.modal .card{width:min(500px,100%);max-height:90vh;overflow:auto}
+#toasts{position:fixed;right:16px;bottom:84px;z-index:60;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.45);animation:fade .3s;max-width:320px}
+.toast.bad{border-left-color:#F87171}
+.bottom{display:none}
+.backdrop{display:none}
+@media(max-width:1050px){.two,.hero{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+ .menu-btn{display:grid}
+ .top{gap:10px}.nav,.hide-m{display:none}
+ .shell{grid-template-columns:minmax(0,1fr)}
+ aside.side{position:fixed;top:0;bottom:0;left:0;align-self:stretch;height:100dvh;width:260px;z-index:45;background:var(--bg2);padding:20px 12px;transform:translateX(-105%);transition:transform .25s;overflow:auto}
+ aside.side.open{transform:none}
+ .backdrop.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:44}
+ .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:35;background:var(--bg2);border-top:1px solid var(--line);justify-content:space-around;padding:8px 0}
+ .bottom a{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:var(--muted);gap:2px}
+ .bottom a i{font-size:18px}.bottom a.on{color:var(--mint)}
+ .logo span{display:none}
+ .search input{font-size:14px}
+}
+@media(max-width:600px){
+ .quick,.nums{grid-template-columns:1fr 1fr}
+ .filters,.two-f{grid-template-columns:1fr}
+ .board{height:520px}.float{width:190px}
+ .top .logged-out-signin{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="top" id="top"></div></header>
+<div id="app"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modalBody"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ===================== HELPERS ===================== */
+const KEY = "campusconnect_v1";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const COLORS = ["#8B5CF6","#5EEAD4","#FBBF24","#F472B6","#60A5FA","#A3E635","#FB923C"];
+const color = n => COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const initials = n => String(n).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+const av = (n, cls = "") => `<span class="avatar ${cls}" style="background:${color(n)}">${esc(initials(n))}</span>`;
+const DAY = 864e5;
+const fmt = t => new Date(t).toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
+const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); if (m < 1) return "just now"; if (m < 60) return m + "m ago"; if (m < 1440) return Math.floor(m/60) + "h ago"; return Math.floor(m/1440) + "d ago"; };
+const hash = s => { let h = 5381; for (const c of s) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(16); };
+const has = (text, q) => String(text).toLowerCase().includes(q.toLowerCase());
+
+const DEPTS = ["Computer Science","AI & Data Science","Information Technology","Electronics","Electrical","Mechanical","Civil"];
+const YEARS = ["1st Year","2nd Year","3rd Year","4th Year"];
+const POST_CATS = ["General","Academics","Placements","Events","Lost & Found","Clubs"];
+const SUBJECTS = ["Data Structures","DBMS","Operating Systems","Mathematics","Python","Electronics","Aptitude","Other"];
+const PROB_CATS = ["Classroom","Hostel","Wi-Fi / Network","Library","Canteen","Transport","Cleanliness","Other"];
+const STATUS = ["Submitted","In Progress","Resolved"];
+const opts = (a, sel) => a.map(x => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+
+/* ===================== SAMPLE DATA ===================== */
+function seed() {
+  const now = Date.now();
+  const S = (id, name, dept, year, skills, interest, mode, mins) => ({id, name, dept, year, skills, interest, mode, mins});
+  return {
+    users: [{email:"demo@campusconnect.edu", pass:hash("demo123"), name:"Aarav Kumar", dept:"Computer Science", year:"2nd Year", college:"Demo Institute of Technology", bio:"Learning web development. Always up for a hackathon.", skills:"HTML, CSS, JavaScript"}],
+    session: null,
+    students: [
+      S("s1","Priya Raman","AI & Data Science","3rd Year",["Python","Machine Learning","Statistics"],"Kaggle practice and model building","Online",3),
+      S("s2","Karthik Selvan","Computer Science","3rd Year",["Java","Data Structures","DBMS"],"Placement preparation","Offline",12),
+      S("s3","Nisha Farheen","Information Technology","2nd Year",["JavaScript","UI Design","Figma"],"Building portfolio projects","Hybrid",25),
+      S("s4","Joel Mathew","Electronics","4th Year",["Arduino","IoT","Embedded C"],"Smart campus prototypes","Offline",48),
+      S("s5","Divya Lakshmi","Mechanical","2nd Year",["CAD","Mathematics","Aptitude"],"GATE foundation","Hybrid",90),
+      S("s6","Sanjay Prabhu","Computer Science","1st Year",["C","Python","Mathematics"],"Coding contest basics","Online",6),
+      S("s7","Meera Iyer","AI & Data Science","2nd Year",["SQL","Power BI","Python"],"Data analytics projects","Online",35),
+      S("s8","Rahul Dev","Civil","3rd Year",["AutoCAD","Surveying","Aptitude"],"Group study before exams","Offline",200)
+    ],
+    posts: [
+      {id:"p1",author:"Priya Raman",cat:"Academics",text:"Uploaded my Python notes (Units 1–3) in Resources. Tell me if any topic needs more examples!",time:now-36e5*2,likes:["a","b","c","d","e","f","g"],comments:[{name:"Sanjay Prabhu",text:"Exactly what I needed, thank you!",time:now-36e5}]},
+      {id:"p2",author:"Karthik Selvan",cat:"Placements",text:"Mock interview circle this Saturday, 10 AM, Library discussion room. 4 slots left. Comment if you want in.",time:now-36e5*5,likes:["a","b","c","d","e","f","g","h","i","j","k"],comments:[{name:"Meera Iyer",text:"Count me in.",time:now-36e5*4},{name:"Nisha Farheen",text:"Me too!",time:now-36e5*3}]},
+      {id:"p3",author:"Joel Mathew",cat:"Lost & Found",text:"Found a black calculator (Casio) near Lab 4. Message me with the name written inside the cover.",time:now-DAY,likes:["a","b"],comments:[]},
+      {id:"p4",author:"Nisha Farheen",cat:"Clubs",text:"Design Club is starting a 30-day UI challenge from Monday. Beginners very welcome ✨",time:now-DAY*2,likes:["a","b","c","d","e"],comments:[]}
+    ],
+    resources: [
+      {id:"r1",title:"Data Structures Quick Revision",subject:"Data Structures",type:"PDF",desc:"Stacks, queues, linked lists and trees with worked examples.",by:"Karthik Selvan",downloads:128},
+      {id:"r2",title:"DBMS Normalization Slides",subject:"DBMS",type:"PPT",desc:"1NF to BCNF explained with college database tables.",by:"Meera Iyer",downloads:74},
+      {id:"r3",title:"Python Notes Units 1–3",subject:"Python",type:"Notes",desc:"Basics, functions, lists, dictionaries and file handling.",by:"Priya Raman",downloads:96},
+      {id:"r4",title:"OS Scheduling Cheat Sheet",subject:"Operating Systems",type:"PDF",desc:"CPU and disk scheduling algorithms at a glance.",by:"Sanjay Prabhu",downloads:53},
+      {id:"r5",title:"Discrete Maths Problem Set",subject:"Mathematics",type:"Study Material",desc:"60 practice questions on logic, sets and graphs.",by:"Divya Lakshmi",downloads:41}
+    ],
+    complaints: [
+      {id:"CC-1042",title:"Wi-Fi drops in Block B",cat:"Wi-Fi / Network",desc:"Connection disconnects every few minutes on the second floor.",loc:"Block B, 2nd floor",status:1,by:"Meera Iyer",time:now-DAY*3},
+      {id:"CC-1038",title:"Water cooler not working",cat:"Canteen",desc:"Cooler near the canteen entrance has no cold water.",loc:"Main canteen",status:2,by:"Rahul Dev",time:now-DAY*8},
+      {id:"CC-1047",title:"Broken projector",cat:"Classroom",desc:"Projector shows a pink tint and switches off.",loc:"Room 204",status:0,by:"Aarav Kumar",owner:"demo@campusconnect.edu",time:now-36e5*7}
+    ],
+    events: [
+      {id:"e1",title:"TechNova Symposium",kind:"Technical Symposium",date:now+DAY*12,loc:"Main Auditorium",desc:"Paper presentations, project expo and tech talks.",icon:"fa-microchip",bg:"linear-gradient(135deg,#8B5CF6,#C4B5FD)",going:214},
+      {id:"e2",title:"Code Sprint 3.0",kind:"Coding Competition",date:now+DAY*6,loc:"CSE Lab 2",desc:"Three hours, six problems, individual entry.",icon:"fa-code",bg:"linear-gradient(135deg,#5EEAD4,#99F6E4)",going:132},
+      {id:"e3",title:"Utsav Cultural Fest",kind:"Cultural Fest",date:now+DAY*24,loc:"Open Air Theatre",desc:"Music, dance, theatre and food stalls.",icon:"fa-music",bg:"linear-gradient(135deg,#FBBF24,#FDE68A)",going:560},
+      {id:"e4",title:"Build with AI",kind:"Workshop",date:now+DAY*9,loc:"Seminar Hall 1",desc:"Hands-on workshop: build a small chatbot from scratch.",icon:"fa-robot",bg:"linear-gradient(135deg,#F472B6,#FBCFE8)",going:88},
+      {id:"e5",title:"Annual Sports Meet",kind:"Sports Meet",date:now+DAY*31,loc:"College Ground",desc:"Athletics, football, volleyball and throwball.",icon:"fa-volleyball",bg:"linear-gradient(135deg,#60A5FA,#BFDBFE)",going:305}
+    ],
+    registered: {}, connections: {},
+    notifications: {}
+  };
+}
+
+/* ===================== STATE ===================== */
+let DB, storageOK = true, memory = null;
+function load() {
+  try { memory = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  try { DB = memory ? JSON.parse(memory) : seed(); } catch (e) { DB = seed(); }
+  if (!DB || !Array.isArray(DB.users)) DB = seed();
+  save();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; }
+  catch (e) { storageOK = false; return false; }
+}
+const me = () => DB.users.find(u => u.email === DB.session) || null;
+const myRegs = () => DB.registered[DB.session] || [];
+const myConns = () => DB.connections[DB.session] || [];
+const myNotes = () => DB.notifications[DB.session] || [];
+function notify(text, icon = "fa-bell") {
+  if (!DB.session) return;
+  (DB.notifications[DB.session] ||= []).unshift({text, icon, time: Date.now(), read: false});
+  DB.notifications[DB.session] = DB.notifications[DB.session].slice(0, 20);
+}
+function toast(msg, bad) {
+  const t = document.createElement("div");
+  t.className = "toast" + (bad ? " bad" : "");
+  t.textContent = msg;
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function needLogin() {
+  if (me()) return false;
+  toast("Sign in to do that. A demo account is ready for you.");
+  go("login");
+  return true;
+}
+
+/* UI state (not saved) */
+const UI = {cat:"All", sort:"Latest", open:new Set(), rcat:"All", rq:"", sq:"", dept:"All", skill:"All", mode:"All", cf:"All"};
+
+/* ===================== ROUTING ===================== */
+const VIEWS = ["home","login","signup","dashboard","feed","partners","resources","problems","events","profile"];
+const route = () => { const r = location.hash.replace(/^#\/?/, ""); return VIEWS.includes(r) ? r : "home"; };
+function go(r) {
+  if (route() === r) render(); else location.hash = "#/" + r;
+}
+window.addEventListener("hashchange", () => { closeModal(); render(); window.scrollTo(0, 0); });
+
+/* ===================== HEADER ===================== */
+const LOGO = `<a class="logo" href="#/home" aria-label="CampusConnect home"><i class="fa-solid fa-circle-nodes"></i><span>Campus<b>Connect</b></span></a>`;
+function renderTop() {
+  const r = route(), u = me();
+  const inApp = !["home","login","signup"].includes(r);
+  const link = (to, label) => `<a href="#/${to}" class="${r === to ? "on" : ""}">${label}</a>`;
+  const unread = u ? myNotes().filter(n => !n.read).length : 0;
+  const bell = u ? `<div class="notif"><button class="icon-btn" data-act="bell" aria-label="Notifications"><i class="fa-regular fa-bell"></i>${unread ? `<span class="badge">${unread}</span>` : ""}</button><div class="drop" id="notes"></div></div>` : "";
+  const auth = u
+    ? `<a href="#/profile" aria-label="My profile">${av(u.name)}</a>`
+    : `<a class="btn sm logged-out-signin" href="#/login">Sign In</a><a class="btn sm primary" href="#/signup">Get Started</a>`;
+  $("#top").innerHTML = inApp
+    ? `<button class="icon-btn menu-btn" data-act="menu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>${LOGO}
+       <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="globalQ" placeholder="Search everything…" autocomplete="off" aria-label="Search everything"><div class="drop" id="results"></div></div>${bell}${auth}`
+    : `${LOGO}<nav class="nav">${link("home","Home")}${link("feed","Explore")}${link("partners","Study Partners")}${link("resources","Resources")}${link("events","Events")}</nav>
+       <span style="margin-left:auto"></span>${u ? `<a class="btn sm primary" href="#/dashboard">Dashboard</a>` : ""}${bell}${auth}
+       <button class="icon-btn menu-btn" data-act="landmenu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>`;
+}
+function renderNotes() {
+  const list = myNotes();
+  $("#notes").innerHTML = `<div class="item between" style="justify-content:space-between"><b>Notifications</b><button class="btn sm" data-act="clearNotes">Clear all</button></div>` +
+    (list.length ? list.map(n => `<div class="item"><i class="fa-solid ${n.icon}" style="color:var(--mint)"></i><div><div class="small">${esc(n.text)}</div><div class="small muted">${ago(n.time)}</div></div></div>`).join("") : `<div class="item muted">You are all caught up.</div>`);
+}
+function globalSearch(q) {
+  const box = $("#results");
+  closeDrops(box);
+  if (!q.trim()) { box.classList.remove("open"); return; }
+  const hit = (to, icon, title, sub, term) => `<a href="#/${to}" data-act="pick" data-view="${to}" data-term="${esc(term)}"><i class="fa-solid ${icon}" style="color:var(--mint);width:20px"></i><div><b>${esc(title)}</b><div class="small muted">${esc(sub)}</div></div></a>`;
+  const out = [
+    ...DB.students.filter(s => has(s.name + s.dept + s.skills.join(" "), q)).slice(0,4).map(s => hit("partners","fa-user",s.name,"Student · " + s.dept, s.name)),
+    ...DB.posts.filter(p => has(p.text + p.author + p.cat, q)).slice(0,4).map(p => hit("feed","fa-message",p.text.slice(0,55),"Post · " + p.author, "")),
+    ...DB.resources.filter(x => has(x.title + x.subject + x.desc, q)).slice(0,4).map(x => hit("resources","fa-file-lines",x.title,"Resource · " + x.subject, x.title)),
+    ...DB.events.filter(e => has(e.title + e.kind + e.loc, q)).slice(0,4).map(e => hit("events","fa-calendar",e.title,"Event · " + fmt(e.date), "")),
+    ...DB.complaints.filter(c => has(c.title + c.cat + c.loc + c.id, q)).slice(0,3).map(c => hit("problems","fa-triangle-exclamation",c.title,"Report · " + STATUS[c.status], ""))
+  ];
+  box.innerHTML = out.join("") || `<div class="item muted">Nothing found for “${esc(q)}”.</div>`;
+  box.classList.add("open");
+}
+
+/* ===================== SHARED PIECES ===================== */
+const empty = (title, text) => `<div class="empty"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="12" width="76" height="56" rx="10" fill="#0B1020" stroke="#8B5CF6" stroke-width="2"/><circle cx="46" cy="36" r="3" fill="#5EEAD4"/><circle cx="74" cy="36" r="3" fill="#5EEAD4"/><path d="M50 54q10-7 20 0" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/></svg><h3>${title}</h3><p class="muted small">${text}</p></div>`;
+const head = (title, sub, extra = "") => `<div class="head"><div><h2>${title}</h2><p class="muted">${sub}</p></div>${extra}</div>`;
+
+function eventCard(e) {
+  const d = new Date(e.date), reg = myRegs().includes(e.id);
+  return `<article class="card hover stack"><div class="poster" style="background:${e.bg}"><i class="fa-solid ${e.icon}"></i><span class="date"><b>${d.getDate()}</b>${d.toLocaleString("en",{month:"short"})}</span>${esc(e.title)}</div>
+  <div><span class="tag mint">${esc(e.kind)}</span></div><p class="small muted">${esc(e.desc)}</p>
+  <div class="small"><i class="fa-regular fa-calendar"></i> ${fmt(e.date)}<br><i class="fa-solid fa-location-dot"></i> ${esc(e.loc)} · ${e.going + (reg ? 1 : 0)} going</div>
+  <button class="btn ${reg ? "mint" : "primary"} block" data-act="register" data-id="${e.id}">${reg ? '<i class="fa-solid fa-check"></i> Registered (cancel)' : "Register"}</button></article>`;
+}
+function studentCard(s) {
+  const sent = myConns().includes(s.id);
+  return `<article class="card hover stack"><div class="row">${av(s.name)}<div><h3>${esc(s.name)}</h3><div class="small muted">${esc(s.dept)} · ${esc(s.year)}</div></div></div>
+  <div class="row wrap" style="gap:6px">${s.skills.map(k => `<span class="tag">${esc(k)}</span>`).join("")}</div>
+  <p class="small muted"><i class="fa-solid fa-bullseye"></i> ${esc(s.interest)}</p><div class="small"><span class="tag mint">${esc(s.mode)}</span></div>
+  <button class="btn ${sent ? "mint" : "primary"} block" data-act="connect" data-id="${s.id}">${sent ? '<i class="fa-solid fa-check"></i> Request sent (undo)' : '<i class="fa-solid fa-user-plus"></i> Connect'}</button></article>`;
+}
+function postCard(p) {
+  const liked = p.likes.includes(DB.session), open = UI.open.has(p.id), u = me();
+  return `<article class="card"><div class="row">${av(p.author)}<div class="grow"><b>${esc(p.author)}</b><div class="small muted">${ago(p.time)}</div></div><span class="tag">${esc(p.cat)}</span>
+  ${u && p.owner === u.email ? `<button class="act" data-act="delPost" data-id="${p.id}" aria-label="Delete post"><i class="fa-regular fa-trash-can"></i></button>` : ""}</div>
+  <p class="post-text">${esc(p.text)}</p>
+  <div class="row"><button class="act ${liked ? "liked" : ""}" data-act="like" data-id="${p.id}" aria-pressed="${liked}"><i class="fa-${liked ? "solid" : "regular"} fa-heart"></i> ${p.likes.length}</button>
+  <button class="act" data-act="comments" data-id="${p.id}"><i class="fa-regular fa-comment"></i> ${p.comments.length}</button></div>
+  ${open ? p.comments.map(c => `<div class="comment">${av(c.name,"sm")}<div class="b"><b class="small">${esc(c.name)}</b> <span class="small muted">${ago(c.time)}</span><div>${esc(c.text)}</div></div></div>`).join("") +
+    `<form class="row" data-form="comment" data-id="${p.id}" style="margin-top:12px"><input name="text" placeholder="Write a comment…" maxlength="300" required aria-label="Comment"><button class="btn primary sm">Send</button></form>` : ""}</article>`;
+}
+const trending = () => [...DB.posts].sort((a,b) => (b.likes.length + b.comments.length*2) - (a.likes.length + a.comments.length*2)).slice(0,3);
+const trendList = () => trending().map((p,i) => `<div class="list-item"><b style="color:var(--yellow);width:18px">${i+1}</b><a class="grow" href="#/feed" data-act="openPost" data-id="${p.id}"><div>${esc(p.text.slice(0,70))}${p.text.length > 70 ? "…" : ""}</div><div class="small muted">${p.likes.length} likes · ${p.comments.length} comments</div></a></div>`).join("");
+const activeList = () => [...DB.students].sort((a,b) => a.mins - b.mins).slice(0,5).map(s => `<div class="list-item">${av(s.name,"sm")}<div class="grow"><b class="small">${esc(s.name)}</b><div class="small muted">${esc(s.dept)}</div></div><span class="small" style="color:var(--mint)">● ${s.mins}m</span></div>`).join("");
+
+/* ===================== LANDING ===================== */
+function home() {
+  return `<main class="fade">
+  <section class="section hero">
+    <div>
+      <span class="tag yellow">Beyond College Notice Boards</span>
+      <h1 style="margin-top:16px"><span>Your Campus.</span><span>Your Community.</span><span>Your Connection.</span></h1>
+      <p>Everything happening around your campus, connected in one place.</p>
+      <div class="row wrap"><a class="btn primary" href="#/${me() ? "dashboard" : "signup"}">Join Your Campus <i class="fa-solid fa-arrow-right"></i></a><a class="btn" href="#/feed">Explore Community</a></div>
+      <div class="stats">
+        <div><b data-count="1250">0</b><span class="muted small">Active Students</span></div>
+        <div><b data-count="480">0</b><span class="muted small">Shared Resources</span></div>
+        <div><b data-count="36">0</b><span class="muted small">Campus Events</span></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Demo figures for presentation.</p>
+    </div>
+    <div class="board" aria-label="Illustration of students connected across campus">
+      <svg viewBox="0 0 500 440" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M110 80 C260 40 300 150 390 120"/><path class="line" d="M390 120 C470 250 370 280 340 350"/><path class="line" d="M340 350 C250 420 150 380 120 300"/><path class="line" d="M120 300 C40 220 60 140 110 80"/></svg>
+      <div class="float" style="left:4%;top:7%"><div class="row">${av("Priya Raman","sm")}<b>Priya</b></div>Shared Python notes 📘</div>
+      <div class="float" style="right:4%;top:17%;animation-delay:-2s"><span class="tag mint">Event</span><br><b>Code Sprint 3.0</b><br><span class="muted">132 students going</span></div>
+      <div class="paper"><s>Old notice board</s>Now everyone can reply.</div>
+      <div class="float" style="left:5%;bottom:7%;animation-delay:-4s"><div class="row">${av("Karthik Selvan","sm")}<b>Study circle</b></div>4 slots left for Saturday</div>
+      <div class="float" style="right:5%;bottom:5%;width:180px;animation-delay:-1s"><i class="fa-solid fa-circle-check" style="color:var(--mint)"></i> <b>Resolved</b><br><span class="muted">Canteen water cooler</span></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="title"><h2>One place for campus life</h2><p class="muted">Ask, share, find a study partner, or report what needs fixing.</p></div>
+    <div class="grid g3">
+    ${[["feed","fa-comments","Campus Feed","Post updates, like and discuss."],["partners","fa-user-group","Study Partners","Find people by skill and department."],["resources","fa-folder-open","Resource Exchange","Notes, PDFs and slides from classmates."],["problems","fa-screwdriver-wrench","Problem Reporting","Report an issue and track its status."],["events","fa-calendar-days","Campus Events","Discover and register in one tap."],["dashboard","fa-gauge-high","Your Dashboard","Everything that matters to you."]]
+      .map(f => `<a class="card hover" href="#/${f[0]}"><i class="fa-solid ${f[1]}" style="font-size:24px;color:var(--mint)"></i><h3 style="margin:14px 0 6px">${f[2]}</h3><p class="muted small">${f[3]}</p></a>`).join("")}
+    </div>
+  </section>
+  <section class="section" style="padding-top:10px"><div class="title"><h2>Coming up on campus</h2></div><div class="grid g3">${[...DB.events].sort((a,b)=>a.date-b.date).filter(e => e.date > Date.now()-DAY).slice(0,3).map(eventCard).join("") || empty("No upcoming events","Check back soon.")}</div></section>
+  <footer>${storageOK ? "" : "Browser storage is blocked, so changes will not survive a refresh.<br>"}CampusConnect · Front-end demo project. Accounts and data are stored only in this browser.</footer>
+  </main>`;
+}
+
+/* ===================== AUTH ===================== */
+const pwField = (name, ph) => `<div class="pw"><input type="password" name="${name}" placeholder="${ph}" required autocomplete="${route()==="login" ? "current-password" : "new-password"}"><button type="button" data-act="eye" aria-label="Show or hide password"><i class="fa-regular fa-eye"></i></button></div>`;
+function login() {
+  return `<main class="auth fade"><div class="card stack"><h2>Welcome back</h2><p class="muted">Sign in to your campus.</p>
+  <form class="stack" data-form="login" novalidate>
+    <div><label>Email</label><input type="email" name="email" placeholder="you@college.edu" autocomplete="email"></div>
+    <div><label>Password</label>${pwField("password","Your password")}</div>
+    <div class="err" role="alert"></div><button class="btn primary block">Sign In</button></form>
+  <button class="btn mint block" data-act="demo"><i class="fa-solid fa-bolt"></i> Use demo student account</button>
+  <p class="small muted">Demo: demo@campusconnect.edu / demo123</p>
+  <p class="small">New here? <a href="#/signup" style="color:var(--mint)">Create an account</a></p>
+  <div class="note" style="margin:0"><i class="fa-solid fa-circle-info"></i>Demo login only. A real site needs a server to verify passwords securely.</div></div></main>`;
+}
+function signup() {
+  return `<main class="auth fade"><div class="card stack"><h2>Join your campus</h2>
+  <form class="stack" data-form="signup" novalidate>
+    <div><label>Full Name</label><input name="name" maxlength="50" autocomplete="name"></div>
+    <div><label>Email</label><input type="email" name="email" autocomplete="email"></div>
+    <div><label>Password (6+ characters, with a number)</label>${pwField("password","Create a password")}</div>
+    <div class="two-f"><div><label>Department</label><select name="dept"><option value="">Select</option>${opts(DEPTS)}</select></div>
+    <div><label>Year of Study</label><select name="year"><option value="">Select</option>${opts(YEARS)}</select></div></div>
+    <div><label>College Name</label><input name="college" maxlength="80"></div>
+    <div class="err" role="alert"></div><button class="btn primary block">Create Account</button></form>
+  <p class="small muted">Stored only in this browser. Do not use a real password.</p>
+  <p class="small">Already registered? <a href="#/login" style="color:var(--mint)">Sign in</a></p></div></main>`;
+}
+
+/* ===================== APP VIEWS ===================== */
+const MENU = [["dashboard","fa-house","Dashboard"],["feed","fa-comments","Campus Feed"],["partners","fa-user-group","Study Partners"],["resources","fa-folder-open","Resources"],["problems","fa-triangle-exclamation","Report Problems"],["events","fa-calendar-days","Events"],["profile","fa-user","My Profile"]];
+function shell(content) {
+  const r = route(), u = me();
+  return `<div class="backdrop" data-act="closeMenu"></div><div class="shell"><aside class="side" id="side">
+  ${MENU.map(m => `<a href="#/${m[0]}" class="${r===m[0] ? "on" : ""}"><i class="fa-solid ${m[1]}"></i>${m[2]}</a>`).join("")}<hr>
+  <a href="#/home"><i class="fa-solid fa-globe"></i>Home page</a>
+  ${u ? `<button data-act="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i>Logout</button>` : `<a href="#/login"><i class="fa-solid fa-arrow-right-to-bracket"></i>Sign In</a>`}
+  <button data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset demo data</button></aside>
+  <main class="fade">${storageOK ? "" : `<div class="note"><i class="fa-solid fa-triangle-exclamation"></i>Browser storage is blocked or full. Changes may be lost on refresh.</div>`}${content}</main></div>
+  <nav class="bottom">${MENU.filter(m => ["dashboard","feed","partners","resources","events"].includes(m[0])).map(m => `<a href="#/${m[0]}" class="${r===m[0] ? "on" : ""}"><i class="fa-solid ${m[1]}"></i>${m[2].replace("Campus ","").replace("Study ","").replace("Dashboard","Home")}</a>`).join("")}</nav>`;
+}
+
+function dashboard() {
+  const u = me();
+  if (!u) return head("Your dashboard","Sign in to see your personal campus space.") + `<div class="grid">${empty("You are browsing as a guest",'<a class="btn primary" href="#/login" style="margin-top:10px">Sign In</a>')}</div>`;
+  const mine = DB.posts.filter(p => p.owner === u.email).length;
+  const skills = u.skills.toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+  const score = s => s.skills.filter(k => skills.includes(k.toLowerCase())).length * 2 + (s.dept === u.dept ? 1 : 0);
+  const recs = [...DB.students].filter(s => !myConns().includes(s.id)).sort((a,b) => score(b)-score(a)).slice(0,3);
+  const evs = [...DB.events].filter(e => e.date > Date.now()-DAY).sort((a,b)=>a.date-b.date).slice(0,3);
+  const hr = new Date().getHours();
+  return `<div class="two"><div class="stack">
+    <div class="card welcome"><h2>${hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening"}, ${esc(u.name.split(" ")[0])} 👋</h2><p class="muted">Here is what is happening at ${esc(u.college)}.</p></div>
+    <div class="quick"><button data-act="quickPost"><i class="fa-solid fa-pen"></i>New post</button><button data-act="upload"><i class="fa-solid fa-upload"></i>Share notes</button><button data-act="report"><i class="fa-solid fa-flag"></i>Report issue</button><button data-act="nav" data-view="partners"><i class="fa-solid fa-user-plus"></i>Find partner</button></div>
+    <h3>Campus activity</h3>
+    <div class="nums">${[[mine,"Your posts"],[myConns().length,"Connections"],[myRegs().length,"Events joined"],[DB.complaints.filter(c=>c.status<2).length,"Open reports"]].map(n => `<div class="card"><b data-count="${n[0]}">0</b><span class="small muted">${n[1]}</span></div>`).join("")}</div>
+    <div class="card"><h3>Trending discussions</h3>${trendList()}</div>
+    <div class="card"><div class="row between"><h3>Recently shared resources</h3><a class="small" style="color:var(--mint)" href="#/resources">See all</a></div>${DB.resources.slice(0,3).map(x => `<div class="list-item"><i class="fa-solid fa-file-lines" style="color:var(--yellow)"></i><div class="grow"><b class="small">${esc(x.title)}</b><div class="small muted">${esc(x.subject)} · ${esc(x.by)}</div></div><button class="btn sm" data-act="download" data-id="${x.id}" aria-label="Download ${esc(x.title)}"><i class="fa-solid fa-download"></i></button></div>`).join("")}</div>
+  </div><div class="stack">
+    <div class="card" style="text-align:center"><div style="display:flex;justify-content:center">${av(u.name,"lg")}</div><h3 style="margin-top:10px">${esc(u.name)}</h3><p class="small muted">${esc(u.dept)} · ${esc(u.year)}</p><p class="small" style="margin:8px 0">${esc(u.bio || "Add a short bio.")}</p><button class="btn sm" data-act="edit">Edit profile</button></div>
+    <div class="card"><h3>Upcoming events</h3>${evs.map(e => `<div class="list-item"><span class="tag yellow">${new Date(e.date).toLocaleDateString("en",{day:"numeric",month:"short"})}</span><a class="grow small" href="#/events"><b>${esc(e.title)}</b><div class="muted">${esc(e.loc)}</div></a></div>`).join("") || '<p class="muted small">Nothing scheduled.</p>'}</div>
+    <div class="card"><h3>Study partners for you</h3>${recs.map(s => `<div class="list-item">${av(s.name,"sm")}<div class="grow"><b class="small">${esc(s.name)}</b><div class="small muted">${esc(s.skills.slice(0,2).join(", "))}</div></div><button class="btn sm mint" data-act="connect" data-id="${s.id}">Connect</button></div>`).join("") || '<p class="muted small">You have connected with everyone.</p>'}</div>
+    <div class="card"><h3>Recently active</h3>${activeList()}</div>
+  </div></div>`;
+}
+
+function feed() {
+  const u = me();
+  let list = DB.posts.filter(p => UI.cat === "All" || p.cat === UI.cat);
+  list = [...list].sort((a,b) => UI.sort === "Latest" ? b.time - a.time : (b.likes.length+b.comments.length*2) - (a.likes.length+a.comments.length*2));
+  return head("Campus Feed","What students are talking about.") + `<div class="two"><div class="stack">
+    <form class="card stack" data-form="post"><textarea name="text" id="postText" maxlength="600" placeholder="${u ? "Share something with your campus…" : "Sign in to share an update…"}" aria-label="New post" required></textarea>
+    <div class="row between"><select name="cat" style="max-width:200px" aria-label="Category">${opts(POST_CATS)}</select><button class="btn primary"><i class="fa-solid fa-paper-plane"></i> Publish</button></div></form>
+    <div class="chips" style="margin:0">${["Latest","Trending"].map(s => `<button class="chip ${UI.sort===s?"on":""}" data-act="sort" data-v="${s}">${s}</button>`).join("")}</div>
+    <div class="chips" style="margin:0">${["All",...POST_CATS].map(c => `<button class="chip ${UI.cat===c?"on":""}" data-act="cat" data-v="${c}">${c}</button>`).join("")}</div>
+    ${list.map(postCard).join("") || empty("No posts here yet","Be the first to start this conversation.")}
+  </div><div class="stack"><div class="card"><h3>Trending</h3>${trendList()}</div><div class="card"><h3>Recently active</h3>${activeList()}</div></div></div>`;
+}
+
+function studentResults() {
+  const l = DB.students.filter(s => has([s.name,s.dept,s.interest,...s.skills].join(" "), UI.sq) && (UI.dept==="All" || s.dept===UI.dept) && (UI.skill==="All" || s.skills.includes(UI.skill)) && (UI.mode==="All" || s.mode===UI.mode));
+  return l.map(studentCard).join("") || empty("No matching students","Try removing a filter or searching another skill.");
+}
+function partners() {
+  const skills = [...new Set(DB.students.flatMap(s => s.skills))].sort();
+  const sel = (key, label, list) => `<select data-filter="${key}" aria-label="${label}"><option value="All">${label}: All</option>${opts(list, UI[key])}</select>`;
+  return head("Study Partners","Find someone who is learning what you are learning.") +
+  `<div class="filters"><input data-filter="sq" value="${esc(UI.sq)}" placeholder="Search name, subject or interest" aria-label="Search students">${sel("dept","Department",DEPTS)}${sel("skill","Skill",skills)}${sel("mode","Mode",["Online","Offline","Hybrid"])}</div>
+  <div class="grid g3" id="list">${studentResults()}</div>`;
+}
+
+function resourceResults() {
+  const l = DB.resources.filter(x => (UI.rcat==="All" || x.subject===UI.rcat) && has(x.title+x.desc+x.subject+x.by, UI.rq));
+  const icon = {PDF:"fa-file-pdf",PPT:"fa-file-powerpoint",Notes:"fa-note-sticky","Study Material":"fa-book"};
+  return l.map(x => `<article class="card hover stack"><div class="row between"><i class="fa-solid ${icon[x.type]||"fa-file"}" style="font-size:30px;color:var(--yellow)"></i><span class="tag">${esc(x.type)}</span></div>
+  <h3>${esc(x.title)}</h3><p class="small muted">${esc(x.desc)}</p><div><span class="tag mint">${esc(x.subject)}</span></div>
+  <div class="row">${av(x.by,"sm")}<div class="small">${esc(x.by)}<div class="muted">${x.downloads} downloads</div></div></div>
+  <button class="btn block" data-act="download" data-id="${x.id}"><i class="fa-solid fa-download"></i> Download</button></article>`).join("") || empty("No resources found","Upload the first one for this subject.");
+}
+function resources() {
+  return head("Resource Exchange","Share what helped you study.", `<button class="btn primary" data-act="upload"><i class="fa-solid fa-upload"></i> Upload resource</button>`) +
+  `<div class="note"><i class="fa-solid fa-circle-info"></i>Demo: files under 1 MB are kept in this browser. Sample items download as a text placeholder. Real sharing between students needs a server.</div>
+  <input data-filter="rq" value="${esc(UI.rq)}" placeholder="Search resources" aria-label="Search resources" style="margin-bottom:14px">
+  <div class="chips">${["All",...SUBJECTS].map(c => `<button class="chip ${UI.rcat===c?"on":""}" data-act="rcat" data-v="${c}">${c}</button>`).join("")}</div>
+  <div class="grid g3" id="list">${resourceResults()}</div>`;
+}
+
+function problems() {
+  const l = DB.complaints.filter(c => UI.cf === "All" || STATUS[c.status] === UI.cf).sort((a,b) => b.time - a.time);
+  return head("Campus Problem Reporting","Report it once, then follow its progress.") +
+  `<div class="note"><i class="fa-solid fa-circle-info"></i>Demo: reports are not sent to the college. “Advance status” imitates what an admin would do.</div>
+  <div class="two"><div class="stack"><div class="chips" style="margin:0">${["All",...STATUS].map(s => `<button class="chip ${UI.cf===s?"on":""}" data-act="cf" data-v="${s}">${s} (${s==="All" ? DB.complaints.length : DB.complaints.filter(c=>STATUS[c.status]===s).length})</button>`).join("")}</div>
+  ${l.map(c => `<article class="card"><div class="row between wrap"><span class="small muted">${esc(c.id)} · ${ago(c.time)}</span><span class="tag ${["yellow","","mint"][c.status]}">${STATUS[c.status]}</span></div>
+    <h3 style="margin:8px 0 4px">${esc(c.title)}</h3><p class="small muted">${esc(c.desc)}</p>
+    <div class="small" style="margin-top:8px"><i class="fa-solid fa-location-dot"></i> ${esc(c.loc)} · ${esc(c.cat)} · by ${esc(c.by)}</div>
+    <div class="track">${STATUS.map((s,i) => `<div class="${i<=c.status?"done":""}">${s}</div>`).join("")}</div>
+    ${c.status < 2 ? `<button class="btn sm" data-act="advance" data-id="${esc(c.id)}" style="margin-top:12px">Advance status (demo admin)</button>` : ""}</article>`).join("") || empty("No reports here","Nothing with this status right now.")}
+  </div><form class="card stack" data-form="complaint" novalidate id="complaintForm"><h3>Submit a problem</h3>
+    <div><label>Title</label><input name="title" id="cTitle" maxlength="80"></div>
+    <div><label>Category</label><select name="cat"><option value="">Select</option>${opts(PROB_CATS)}</select></div>
+    <div><label>Location</label><input name="loc" maxlength="80" placeholder="Block, floor, room"></div>
+    <div><label>Description</label><textarea name="desc" maxlength="500"></textarea></div>
+    <div class="err" role="alert"></div><button class="btn primary block">Submit report</button></form></div>`;
+}
+
+function events() {
+  const sorted = [...DB.events].sort((a,b) => a.date - b.date);
+  const up = sorted.filter(e => e.date > Date.now()-DAY), mine = sorted.filter(e => myRegs().includes(e.id));
+  return head("Campus Events","Find something to join.") + `<h3 style="margin-bottom:14px">Your registered events (${mine.length})</h3>
+  <div class="card" style="margin-bottom:26px">${mine.map(e => `<div class="list-item"><i class="fa-solid ${e.icon}" style="color:var(--mint)"></i><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${fmt(e.date)} · ${esc(e.loc)}</div></div><button class="btn sm" data-act="register" data-id="${e.id}">Cancel</button></div>`).join("") || '<p class="muted">You have not registered for any event yet. Pick one below.</p>'}</div>
+  <h3 style="margin-bottom:14px">Upcoming</h3><div class="grid g3">${up.map(eventCard).join("") || empty("No upcoming events","Reset demo data to load fresh sample events.")}</div>`;
+}
+
+function profile() {
+  const u = me();
+  if (!u) return head("My Profile","Sign in to view your profile.") + `<div class="grid">${empty("Not signed in",'<a class="btn primary" href="#/login" style="margin-top:10px">Sign In</a>')}</div>`;
+  const mine = DB.posts.filter(p => p.owner === u.email).sort((a,b)=>b.time-a.time);
+  const conns = DB.students.filter(s => myConns().includes(s.id));
+  return head("My Profile","How other students see you.", `<div class="row"><button class="btn primary" data-act="edit"><i class="fa-solid fa-pen"></i> Edit profile</button><button class="btn" data-act="logout">Logout</button></div>`) +
+  `<div class="two"><div class="stack"><div class="card row wrap">${av(u.name,"lg")}<div><h3>${esc(u.name)}</h3><p class="muted">${esc(u.dept)} · ${esc(u.year)}</p><p class="small">${esc(u.college)} · ${esc(u.email)}</p></div></div>
+  <div class="card"><h3>About</h3><p>${esc(u.bio || "No bio yet.")}</p><div class="row wrap" style="gap:6px;margin-top:10px">${u.skills.split(",").filter(s=>s.trim()).map(s=>`<span class="tag">${esc(s.trim())}</span>`).join("")}</div></div>
+  <h3>Your posts</h3>${mine.map(postCard).join("") || `<div class="grid">${empty("No posts yet","Share your first update in Campus Feed.")}</div>`}</div>
+  <div class="card"><h3>Connection requests sent</h3>${conns.map(s => `<div class="list-item">${av(s.name,"sm")}<div class="grow"><b class="small">${esc(s.name)}</b><div class="small muted">${esc(s.dept)}</div></div></div>`).join("") || '<p class="muted small">None yet.</p>'}</div></div>`;
+}
+
+/* ===================== RENDER ===================== */
+function animateCounts() {
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const end = +el.dataset.count, t0 = performance.now();
+    const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / 900)); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString("en-IN"); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function render(animate = true) {
+  const r = route();
+  if ((r === "login" || r === "signup") && me()) { location.replace("#/dashboard"); return; }
+  renderTop();
+  const pages = {dashboard, feed, partners, resources, problems, events, profile};
+  $("#app").innerHTML = r === "home" ? home() : r === "login" ? login() : r === "signup" ? signup() : shell(pages[r]());
+  if (animate) animateCounts();
+  else {
+    document.querySelectorAll(".fade").forEach(e => e.classList.remove("fade"));
+    document.querySelectorAll("[data-count]").forEach(e => e.textContent = (+e.dataset.count).toLocaleString("en-IN"));
+  }
+}
+/* re-render after an action without losing typed text or replaying animations */
+function refresh() {
+  const draft = $("#postText")?.value;
+  const form = $("#complaintForm"), fields = form ? [...new FormData(form)] : [];
+  render(false);
+  if (draft && $("#postText")) $("#postText").value = draft;
+  const f = $("#complaintForm");
+  if (f) fields.forEach(([k, v]) => f.elements[k].value = v);
+}
+
+/* ===================== MODALS ===================== */
+function openModal(html) { $("#modalBody").innerHTML = html; $("#modal").classList.add("open"); $("#modalBody input, #modalBody a")?.focus(); }
+function closeModal() { $("#modal").classList.remove("open"); }
+const modalHead = t => `<div class="row between"><h3>${t}</h3><button type="button" class="icon-btn" data-act="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>`;
+function editModal() {
+  if (needLogin()) return;
+  const u = me();
+  openModal(`<form class="stack" data-form="profile">${modalHead("Edit profile")}
+  <div><label>Full Name</label><input name="name" value="${esc(u.name)}" maxlength="50" required></div>
+  <div class="two-f"><div><label>Department</label><select name="dept">${opts(DEPTS,u.dept)}</select></div><div><label>Year</label><select name="year">${opts(YEARS,u.year)}</select></div></div>
+  <div><label>College</label><input name="college" value="${esc(u.college)}" maxlength="80" required></div>
+  <div><label>Skills (comma separated)</label><input name="skills" value="${esc(u.skills)}" maxlength="120"></div>
+  <div><label>Bio</label><textarea name="bio" maxlength="200">${esc(u.bio)}</textarea></div><button class="btn primary">Save changes</button></form>`);
+}
+function uploadModal() {
+  if (needLogin()) return;
+  openModal(`<form class="stack" data-form="upload">${modalHead("Upload resource")}
+  <div><label>Title</label><input name="title" maxlength="80" required></div>
+  <div class="two-f"><div><label>Subject</label><select name="subject">${opts(SUBJECTS)}</select></div><div><label>Type</label><select name="type">${opts(["Notes","PDF","PPT","Study Material"])}</select></div></div>
+  <div><label>Description</label><textarea name="desc" maxlength="250" required></textarea></div>
+  <div><label>File (under 1 MB)</label><input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.png,.jpg,.jpeg" required></div>
+  <button class="btn primary">Share with campus</button></form>`);
+}
+
+/* ===================== DOWNLOAD ===================== */
+function download(id) {
+  const x = DB.resources.find(r => r.id === id);
+  if (!x) return;
+  const a = document.createElement("a");
+  let url = x.data;
+  a.download = x.fileName || x.title.replace(/[^\w -]/g, "") + ".txt";
+  if (!url) url = URL.createObjectURL(new Blob([`CampusConnect demo file\n\n${x.title}\nSubject: ${x.subject}\nShared by: ${x.by}\n\n${x.desc}\n`], {type:"text/plain"}));
+  a.href = url;
+  document.body.appendChild(a); a.click(); a.remove();
+  if (!x.data) setTimeout(() => URL.revokeObjectURL(url), 1000);
+  x.downloads++; save(); refresh();
+  toast("Download started");
+}
+
+/* ===================== ACTIONS ===================== */
+function closeDrops(except) { document.querySelectorAll(".drop.open").forEach(d => { if (d !== except) d.classList.remove("open"); }); }
+const toggleIn = (obj, id) => { const a = obj[DB.session] ||= []; const i = a.indexOf(id); if (i < 0) { a.push(id); return true; } a.splice(i, 1); return false; };
+
+const actions = {
+  nav: el => go(el.dataset.view),
+  menu: () => { $("#side").classList.add("open"); $(".backdrop").classList.add("open"); },
+  closeMenu: () => { $("#side").classList.remove("open"); $(".backdrop").classList.remove("open"); },
+  landmenu: () => openModal(`<div class="stack">${modalHead("Menu")}${[["home","Home"],["feed","Explore"],["partners","Study Partners"],["resources","Resources"],["events","Events"],...(me() ? [["dashboard","Dashboard"]] : [["login","Sign In"],["signup","Get Started"]])].map(m => `<a class="btn" href="#/${m[0]}" data-act="close">${m[1]}</a>`).join("")}</div>`),
+  close: () => closeModal(),
+  bell: () => {
+    const box = $("#notes"), open = !box.classList.contains("open");
+    closeDrops(); if (!open) return;
+    renderNotes(); box.classList.add("open");
+    myNotes().forEach(n => n.read = true); save(); $(".notif .badge")?.remove();
+  },
+  clearNotes: () => { DB.notifications[DB.session] = []; save(); renderNotes(); $(".notif .badge")?.remove(); },
+  pick: el => {
+    const v = el.dataset.view, term = el.dataset.term;
+    if (v === "partners") Object.assign(UI, {sq:term, dept:"All", skill:"All", mode:"All"});
+    if (v === "resources") Object.assign(UI, {rq:term, rcat:"All"});
+    if (v === "feed") UI.cat = "All";
+    if (v === "problems") UI.cf = "All";
+    closeDrops(); go(v);
+  },
+  openPost: el => { UI.open.add(el.dataset.id); UI.cat = "All"; UI.sort = "Trending"; go("feed"); },
+  eye: el => { const i = el.parentElement.querySelector("input"); const show = i.type === "password"; i.type = show ? "text" : "password"; el.innerHTML = `<i class="fa-regular fa-eye${show ? "-slash" : ""}"></i>`; },
+  demo: () => {
+    let u = DB.users.find(x => x.email === "demo@campusconnect.edu");
+    if (!u) { u = seed().users[0]; DB.users.push(u); }
+    signIn(u, "Signed in as the demo student");
+  },
+  logout: () => { DB.session = null; save(); toast("You have logged out"); go("home"); },
+  reset: () => openModal(`<div class="stack">${modalHead("Reset demo data?")}<p class="muted">This deletes all accounts, posts, uploads and reports saved in this browser.</p><button class="btn primary" data-act="doReset">Yes, reset</button><button class="btn" data-act="close">Cancel</button></div>`),
+  doReset: () => { DB = seed(); save(); UI.open.clear(); closeModal(); toast("Demo data restored"); go("home"); },
+  edit: editModal,
+  upload: uploadModal,
+  report: () => { if (needLogin()) return; UI.cf = "All"; go("problems"); setTimeout(() => $("#cTitle")?.focus(), 80); },
+  quickPost: () => { go("feed"); setTimeout(() => $("#postText")?.focus(), 80); },
+  cat: el => { UI.cat = el.dataset.v; refresh(); },
+  sort: el => { UI.sort = el.dataset.v; refresh(); },
+  rcat: el => { UI.rcat = el.dataset.v; refresh(); },
+  cf: el => { UI.cf = el.dataset.v; refresh(); },
+  comments: el => { const id = el.dataset.id; UI.open.has(id) ? UI.open.delete(id) : UI.open.add(id); refresh(); },
+  like: el => {
+    if (needLogin()) return;
+    const p = DB.posts.find(x => x.id === el.dataset.id), i = p.likes.indexOf(DB.session);
+    i < 0 ? p.likes.push(DB.session) : p.likes.splice(i, 1);
+    save(); refresh();
+  },
+  delPost: el => { DB.posts = DB.posts.filter(p => !(p.id === el.dataset.id && p.owner === DB.session)); save(); toast("Post deleted"); refresh(); },
+  connect: el => {
+    if (needLogin()) return;
+    const s = DB.students.find(x => x.id === el.dataset.id), added = toggleIn(DB.connections, s.id);
+    if (added) notify(`Connection request sent to ${s.name}`, "fa-user-plus");
+    save(); toast(added ? `Request sent to ${s.name}` : "Request withdrawn"); refresh();
+  },
+  register: el => {
+    if (needLogin()) return;
+    const e = DB.events.find(x => x.id === el.dataset.id), added = toggleIn(DB.registered, e.id);
+    if (added) notify(`You are registered for ${e.title} on ${fmt(e.date)}`, "fa-ticket");
+    save(); toast(added ? `Registered for ${e.title}` : "Registration cancelled"); refresh();
+  },
+  download: el => download(el.dataset.id),
+  advance: el => {
+    if (needLogin()) return;
+    const c = DB.complaints.find(x => x.id === el.dataset.id);
+    if (!c || c.status >= 2) return;
+    c.status++;
+    if (c.owner === DB.session) notify(`Your report “${c.title}” is now ${STATUS[c.status]}`, "fa-flag");
+    save(); toast(`${c.id} is now ${STATUS[c.status]}`); refresh();
+  }
+};
+
+function signIn(u, msg) {
+  DB.session = u.email;
+  if (!DB.notifications[u.email]) {
+    DB.notifications[u.email] = [];
+    notify("Code Sprint 3.0 registrations are open", "fa-code");
+    notify(`Welcome to CampusConnect, ${u.name.split(" ")[0]}!`, "fa-hand");
+  }
+  save(); toast(msg); go("dashboard");
+}
+
+/* ===================== FORMS ===================== */
+const forms = {
+  login: (d, f) => {
+    const err = m => $(".err", f).textContent = m;
+    const email = d.email.trim().toLowerCase();
+    if (!email || !d.password) return err("Enter both email and password.");
+    const u = DB.users.find(x => x.email === email);
+    if (!u || u.pass !== hash(d.password)) return err("Email or password is incorrect.");
+    signIn(u, "Welcome back!");
+  },
+  signup: (d, f) => {
+    const err = m => $(".err", f).textContent = m;
+    const name = d.name.trim(), email = d.email.trim().toLowerCase(), college = d.college.trim();
+    if (name.length < 3) return err("Enter your full name (3+ characters).");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Enter a valid email address.");
+    if (d.password.length < 6 || !/\d/.test(d.password)) return err("Password needs 6+ characters and at least one number.");
+    if (!d.dept || !d.year) return err("Select your department and year.");
+    if (college.length < 3) return err("Enter your college name.");
+    if (DB.users.some(x => x.email === email)) return err("This email is already registered. Please sign in.");
+    const u = {email, pass:hash(d.password), name, dept:d.dept, year:d.year, college, bio:"", skills:""};
+    DB.users.push(u);
+    signIn(u, "Account created");
+  },
+  post: (d, f) => {
+    if (needLogin()) return;
+    const text = d.text.trim();
+    if (!text) return toast("Write something before publishing", true);
+    DB.posts.unshift({id:uid(), author:me().name, owner:DB.session, cat:d.cat, text, time:Date.now(), likes:[], comments:[]});
+    f.reset(); UI.cat = "All"; UI.sort = "Latest";
+    save(); toast("Post published"); refresh();
+  },
+  comment: (d, f) => {
+    if (needLogin()) return;
+    const text = d.text.trim();
+    if (!text) return;
+    DB.posts.find(p => p.id === f.dataset.id).comments.push({name:me().name, text, time:Date.now()});
+    save(); toast("Comment added"); refresh();
+  },
+  complaint: (d, f) => {
+    if (needLogin()) return;
+    if (!d.title.trim() || !d.cat || !d.loc.trim() || d.desc.trim().length < 10) return $(".err", f).textContent = "Fill every field. Description needs at least 10 characters.";
+    const id = "CC-" + (Math.max(1000, ...DB.complaints.map(c => +c.id.slice(3))) + 1);
+    DB.complaints.push({id, title:d.title.trim(), cat:d.cat, loc:d.loc.trim(), desc:d.desc.trim(), status:0, by:me().name, owner:DB.session, time:Date.now()});
+    f.reset(); UI.cf = "All";
+    notify(`Report ${id} submitted`, "fa-flag");
+    save(); toast(`Report ${id} submitted`); refresh();
+  },
+  profile: d => {
+    const u = me(), name = d.name.trim(), college = d.college.trim();
+    if (name.length < 3 || college.length < 3) return toast("Name and college need 3+ characters", true);
+    DB.posts.forEach(p => { if (p.owner === u.email) p.author = name; p.comments.forEach(c => { if (c.name === u.name) c.name = name; }); });
+    DB.complaints.forEach(c => { if (c.owner === u.email) c.by = name; });
+    DB.resources.forEach(r => { if (r.owner === u.email) r.by = name; });
+    Object.assign(u, {name, college, dept:d.dept, year:d.year, skills:d.skills.trim(), bio:d.bio.trim()});
+    save(); closeModal(); toast("Profile updated"); refresh();
+  },
+  upload: (d, f) => {
+    const file = f.elements.file.files[0];
+    if (!d.title.trim() || !d.desc.trim()) return toast("Add a title and description", true);
+    if (!file) return toast("Choose a file", true);
+    if (file.size > 1048576) return toast("File is larger than 1 MB", true);
+    const reader = new FileReader();
+    reader.onload = () => {
+      DB.resources.unshift({id:uid(), title:d.title.trim(), subject:d.subject, type:d.type, desc:d.desc.trim(), by:me().name, owner:DB.session, downloads:0, data:reader.result, fileName:file.name});
+      if (!save()) { DB.resources.shift(); save(); return toast("Browser storage is full or blocked. Try a smaller file.", true); }
+      notify(`Your resource “${d.title.trim()}” is now shared`, "fa-upload");
+      save(); closeModal(); UI.rq = ""; UI.rcat = "All"; toast("Resource uploaded"); go("resources");
+    };
+    reader.onerror = () => toast("Could not read that file", true);
+    reader.readAsDataURL(file);
+  }
+};
+
+/* ===================== EVENTS ===================== */
+document.addEventListener("click", e => {
+  if (!e.target.closest(".search, .notif")) closeDrops();
+  if (e.target.id === "modal") return closeModal();
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  if (el.tagName === "A" && el.dataset.act !== "close") e.preventDefault();
+  actions[el.dataset.act]?.(el);
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-form]");
+  if (!f) return;
+  e.preventDefault();
+  forms[f.dataset.form](Object.fromEntries(new FormData(f)), f);
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "globalQ") return globalSearch(e.target.value);
+  const key = e.target.dataset.filter;
+  if (!key) return;
+  UI[key] = e.target.value;
+  $("#list").innerHTML = route() === "partners" ? studentResults() : resourceResults();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeModal(); closeDrops(); $("#side")?.classList.contains("open") && actions.closeMenu(); }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
